@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>TECHNOFITS Gym - Attendance</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="sidebar">
+    <div>
+        <div class="logo">TECHNOFITS Gym</div>
+        <div class="menu">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="members.html">Members</a>
+            <a href="attendance.html">Attendance</a>
+            <a href="#" onclick="logout()">Logout</a>
+        </div>
+    </div>
+</div>
+
+<div class="main">
+
+    <div class="header">
+        <h1>Attendance</h1>
+        <div id="todayDate"></div>
+    </div>
+
+    <div class="quick-checkin-out">
+        <h3>Quick Check-In/Out</h3>
+        <button onclick="checkIn()"</button>
+        <button onclick="checkIn()"</button>
+    </div>
+
+    <div class="table-box">
+        <h3>Today's Attendance</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Membership Status</th>
+                    <th>Attendance</th>
+                    <th>Time</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="attendanceTable"></tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+    if (localStorage.getItem("isLoggedIn") !== "true") {
+    window.location.href = "index.html";
+}
+    let members = JSON.parse(localStorage.getItem("members")) || [];
+let attendance = JSON.parse(localStorage.getItem("attendance")) || [];
+
+document.getElementById("todayDate").innerText =
+    new Date().toDateString();
+
+function renderTable(){
+
+    let table = document.getElementById("attendanceTable");
+    table.innerHTML = "";
+
+    members.forEach((member)=>{
+
+        let record = attendance.find(a => a.name === member.name);
+        let attendStatus = record ? record.status : "OUT";
+        let time = record ? record.time : "-";
+
+        let row = `
+        <tr>
+            <td>${member.name}</td>
+            <td>${member.status}</td>
+            <td>${attendStatus}</td>
+            <td>${time}</td>
+            <td>
+                ${attendStatus === "IN" ?
+                `<button onclick="checkOut('${member.name}')">OUT</button>`
+                :
+                `<button onclick="checkIn('${member.name}')">IN</button>`
+                }
+            </td>
+        </tr>
+        `;
+
+        table.innerHTML += row;
+    });
+}
+
+function checkIn(name){
+
+    let existing = attendance.find(a => a.name === name);
+
+    if(existing){
+        existing.status = "IN";
+        existing.time = new Date().toLocaleTimeString();
+    }else{
+        attendance.push({
+            name:name,
+            status:"IN",
+            time:new Date().toLocaleTimeString()
+        });
+    }
+
+    localStorage.setItem("attendance", JSON.stringify(attendance));
+    renderTable();
+}
+
+function checkOut(name){
+
+    let existing = attendance.find(a => a.name === name);
+
+    if(existing){
+        existing.status = "OUT";
+        existing.time = new Date().toLocaleTimeString();
+    }
+
+    localStorage.setItem("attendance", JSON.stringify(attendance));
+    renderTable();
+}
+
+renderTable();
+function logout() {
+    localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("loggedUser");
+
+    alert("Logged Out Successfully");
+
+    window.location.href = "attendance.html";
+}
+
+</script>
+
+</body>
+</html>

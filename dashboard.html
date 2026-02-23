@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TECHNOFITS Gym Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<div class="sidebar">
+    <div>
+        <div class="logo">TECHNOFITS Gym</div>
+        <div class="menu">
+            <a href="#">Dashboard</a>
+            <a href="members.html">Members</a>
+            <a href="attendance.html">Attendance</a>
+            <a href="#" onclick="logout()">Logout</a>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+    <div class="header">
+        
+        <h1>Welcome back, Admin!</h1>
+        <p>Here's what's happening at TECHNOFITS Gym today.</p>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="cards">
+        <div class="card">
+            <h2 id="totalMembers">0</h2>
+            <span>Total Members</span>
+        </div>
+
+        <div class="card">
+            <h2 id="activeMembers">0</h2>
+            <span>Active Members</span>
+        </div>
+
+        <div class="card">
+            <h2 id="expiredMembers">0</h2>
+            <span>Expired</span>
+        </div>
+
+        <div class="card">
+            <h2>₹<span id="pendingPayments">0</span></h2>
+            <span>Pending Payments</span>
+        </div>
+    </div>
+
+    <!-- Revenue -->
+    <div class="card revenue">
+        Total Revenue
+        <h2>₹<span id="revenue">0</span></h2>
+    </div>
+
+    <!-- Bottom Section -->
+    <div class="bottom">
+        <div class="card">
+            Expiring Soon
+            <p>No memberships expiring in 7 days</p>
+        </div>
+
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

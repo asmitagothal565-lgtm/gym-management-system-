@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Gym Management - Members</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<div class="sidebar">
+    <div>
+        <div class="logo">TECHNOFITS Gym</div>
+        <div class="menu">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="members.html">Members</a>
+            <a href="attendance.html">Attendance</a>
+            <a href="#" onclick="logout()">Logout</a>
+        </div>
+    </div>
+</div>
+
+<div class="main">
+    <div class="header">
+        <div>
+            <h2>Members</h2>
+            <p id="total">0 total members</p>
+        </div>
+        <button class="add-btn" onclick="openModal()">+ Add Member</button>
+    </div>
+    <div class="filters">
+        <input type="text" class="search" id="search" placeholder="Search...">
+        <button class="filter-btn active" onclick="filterStatus('All')">All</button>
+        <button class="filter-btn" onclick="filterStatus('Active')">Active</button>
+        <button class="filter-btn" onclick="filterStatus('Expired')">Expired</button>
+        <button class="filter-btn" onclick="filterStatus('Pending')">Pending</button>
+    </div>
+
+    <div class="member-list" id="memberList"></div>
+</div>
+
+<!-- Modal -->
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <h3>Add Member</h3>
+        <input type="text" id="memberID" placeholder="memberID">
+        <input type="text" id="name" placeholder="Name">
+        <input type="text" id="phone" placeholder="Phone">
+        <select id="membership">
+            <option>Monthly</option>
+            <option>Quarterly</option>
+            <option>Yearly</option>
+        </select>
+        <select id="status">
+            <option>Active</option>
+            <option>Expired</option>
+            <option>Pending</option>
+        </select>
+        <button onclick="addMember()">Add</button>
+        <button onclick="closeModal()">Cancel</button>
+    </div>
+</div>
+<script>
+    if (localStorage.getItem("isLoggedIn") !== "true") {
+    window.location.href = "index.html";
+}
+    let members = JSON.parse(localStorage.getItem("members")) || [];
+    let currentFilter = "All";
+   
+displayMembers();
+
+function openModal(){
+    document.getElementById("modal").style.display="flex";
+}
+
+function closeModal(){
+    document.getElementById("modal").style.display="none";
+}
+
+function addMember(){
+
+    let memberID = document.getElementById("memberID").value;
+    let name = document.getElementById("name").value;
+    let phone = document.getElementById("phone").value;
+    let membership = document.getElementById("membership").value;
+    let status = document.getElementById("status").value;
+
+    if(memberID==="" || name==="" || phone===""){
+        alert("Please fill all fields");
+        return;
+    }
+
+    let fee = 0;
+    if(membership==="Monthly") fee=400;
+    else if(membership==="Quarterly") fee=1200;
+    else fee=4800;
+
+    let today=new Date();
+    let expiry=new Date(today);
+
+    if(membership==="Monthly") expiry.setMonth(today.getMonth()+1);
+    else if(membership==="Quarterly") expiry.setMonth(today.getMonth()+3);
+    else expiry.setFullYear(today.getFullYear()+1);
+
+    let newMember = {
+        memberID,
+        name,
+        phone,
+        membership,
+        status,
+        fee,
+        expiry: expiry.toISOString()
+    };
+
+    members.push(newMember);
+    localStorage.setItem("members", JSON.stringify(members));
+
+    closeModal();
+    displayMembers();
+}
+
+function displayMembers(){
+
+    let list=document.getElementById("memberList");
+    list.innerHTML="";
+
+    let searchValue=document.getElementById("search").value.toLowerCase();
+
+    let filtered = members.filter(m =>
+    (currentFilter==="All" || 
+     m.status.toLowerCase() === currentFilter.toLowerCase()) &&
+    (m.name.toLowerCase().includes(searchValue) ||
+     m.phone.includes(searchValue))
+);
+
+    filtered.forEach(m=>{
+
+        list.innerHTML+=`
+        <div class="member-card">
+            <strong>ID: ${m.memberID}</strong>
+            <span class="status">${m.status}</span>
+            <p>Name: ${m.name}</p>
+            <p>Phone: ${m.phone}</p>
+            <p>Membership: ${m.membership}</p>
+            <p>Fee: ₹${m.fee}</p>
+            <p>Expiry: ${new Date(m.expiry).toDateString()}</p>
+        </div>`;
+    });
+
+    document.getElementById("total").innerText =
+        members.length + " total members";
+}
+
+function filterStatus(status){
+    currentFilter=status;
+
+    document.querySelectorAll(".filter-btn")
+        .forEach(btn=>btn.classList.remove("active"));
+
+    event.target.classList.add("active");
+
+    displayMembers();
+}
+
+document.getElementById("search")
+    .addEventListener("input", displayMembers);
+   
+    </script>
+    
+</body>
+</html>
